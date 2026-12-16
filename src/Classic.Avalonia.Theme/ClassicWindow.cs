@@ -53,8 +53,16 @@ public class ClassicWindow : Window
         }
     }
 
+    private const uint WS_SYSMENU = 0x00080000;
+
     public ClassicWindow()
     {
+        // The window has no system decorations (no native frame: no shadow, no rounded corners), which also drops
+        // the system menu: without it the taskbar button had no icon and there was no Alt+Space / taskbar menu.
+        // WS_SYSMENU alone adds no frame, so the window size stays the same.
+        if (OperatingSystem.IsWindows())
+            Win32Properties.AddWindowStylesCallback(this, (style, exStyle) => (style | WS_SYSMENU, exStyle));
+
         if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
         {
             Activated += OnActivated;

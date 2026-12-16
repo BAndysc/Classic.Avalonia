@@ -23,7 +23,7 @@
     <Setter Property="Topmost" Value="{Binding Window.Topmost}" x:DataType="controls:IRootDock" />
     <Setter Property="ToolChromeControlsWholeWindow" Value="{CompiledBinding OpenedDockablesCount, Converter={StaticResource LessThan2}}" x:DataType="controls:IRootDock" />
 
-    <Setter Property="WindowDecorations" Value="Full" /> <!-- with None, dragging and resizing doesn't work -->
+    <Setter Property="WindowDecorations" Value="None" /> <!-- no Windows shadow; WindowResizeGrips resize the window -->
     <Setter Property="Win32Properties.WindowCornerPreference" Value="DoNotRound" /> <!-- Full gets rounded corners on Windows 11 -->
     <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
 
@@ -46,6 +46,7 @@
                               Margin="{TemplateBinding Padding}"
                               HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                               VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            <WindowResizeGrips />
           </Panel>
         </VisualLayerManager>
       </ControlTemplate>
@@ -71,7 +72,7 @@
         <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
       </Style>
 
-      <Setter Property="WindowDecorations" Value="Full" /> <!-- with None, dragging and resizing doesn't work -->
+      <Setter Property="WindowDecorations" Value="None" /> <!-- no Windows shadow; WindowResizeGrips resize the window -->
       <Setter Property="Win32Properties.WindowCornerPreference" Value="DoNotRound" /> <!-- Full gets rounded corners on Windows 11 -->
       <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
 
@@ -100,6 +101,7 @@
                                       BorderStyle="AltRaised"
                                       BorderThickness="2"
                                       IsHitTestVisible="False" />
+              <WindowResizeGrips />
             </Panel>
           </VisualLayerManager>
         </ControlTemplate>

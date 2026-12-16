@@ -52,6 +52,9 @@
             <classic:ClassicBorderDecorator Name="Bd"
                                             BorderStyle="AltRaised"
                                             IsHitTestVisible="False" />
+
+            <!-- no system decorations (no shadow, no rounded corners), so the edges resize the window -->
+            <classic:WindowResizeGrips />
           </Panel>
         </VisualLayerManager>
       </ControlTemplate>
