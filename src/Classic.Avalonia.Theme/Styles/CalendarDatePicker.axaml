@@ -38,8 +38,8 @@
                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                      DataValidationErrors.Errors="{TemplateBinding (DataValidationErrors.Errors)}"
-                     UseFloatingWatermark="{TemplateBinding UseFloatingWatermark}"
-                     Watermark="{TemplateBinding Watermark}">
+                     UseFloatingPlaceholder="{TemplateBinding UseFloatingWatermark}"
+                     PlaceholderText="{TemplateBinding Watermark}">
             </TextBox>
 
             <Button Name="PART_Button"

@@ -149,7 +149,7 @@ public class IconRenderer : Control
                 canvas.Save();
 
                 var stream = new MemoryStream();
-                bitmap.Save(stream);
+                bitmap.Save(stream, PngBitmapEncoderOptions.Default);
                 stream.Position = 0;
 
                 using var skBitmap = SKBitmap.Decode(stream);

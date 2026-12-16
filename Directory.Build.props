@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <PropertyGroup>
-        <AvaloniaVersion>12.0.5</AvaloniaVersion>
+        <AvaloniaVersion>12.2.2</AvaloniaVersion>
         <ClassicAvaloniaVersion>12.0.1-beta1</ClassicAvaloniaVersion>
-        <AvaloniaDataGridVersion>12.0.1</AvaloniaDataGridVersion>
-        <DockVersion>12.0.0</DockVersion>
-        <DiagnosticsVersion>2.2.0</DiagnosticsVersion>
+        <AvaloniaDataGridVersion>12.1.2</AvaloniaDataGridVersion>
+        <AvaloniaWebviewVersion>12.1.2</AvaloniaWebviewVersion>
+        <DockVersion>12.2.0</DockVersion>
+        <DiagnosticsVersion>2.2.3</DiagnosticsVersion>
     </PropertyGroup>
 </Project>

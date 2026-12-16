@@ -46,7 +46,7 @@
                   VerticalContentAlignment="Top"
                   HorizontalContentAlignment="Left"
                   Focusable="False"
-                  Win32Properties.NonClientHitTestResult="MinButton"
+                  WindowDecorationProperties.ElementRole="MinimizeButton"
                   AutomationProperties.Name="Minimize">
             <Path Name="MinimizeButtonPath"
                   Data="M 1 7 L 7 7 L 7 9 L 1 9 z"
@@ -56,7 +56,7 @@
                   Theme="{StaticResource SimpleCaptionButton}"
                   VerticalContentAlignment="Top"
                   HorizontalContentAlignment="Left"
-                  Win32Properties.NonClientHitTestResult="MaxButton"
+                  WindowDecorationProperties.ElementRole="MaximizeButton"
                   Focusable="False"
                   AutomationProperties.Name="Maximize">
             <Path Name="RestoreButtonPath"
@@ -68,7 +68,7 @@
                   Margin="2,0,0,0"
                   VerticalContentAlignment="Top"
                   HorizontalContentAlignment="Left"
-                  Win32Properties.NonClientHitTestResult="Close"
+                  WindowDecorationProperties.ElementRole="CloseButton"
                   Focusable="False"
                   AutomationProperties.Name="Close">
             <Path Data="M 0 0 L 2 0 L 2 1 L 3 1 L 3 2 L 5 2 L 5 1 L 6 1 L 6 0 L 8 0 L 8 1 L 7 1 L 7 2 L 6 2 L 6 3 L 5 3 L 5 4 L 6 4 L 6 5 L 7 5 L 7 6 L 8 6 L 8 7 L 6 7 L 6 6 L 5 6 L 5 5 L 3 5 L 3 6 L 2 6 L 2 7 L 0 7 L 0 6 L 1 6 L 1 5 L 2 5 L 2 4 L 3 4 L 3 3 L 2 3 L 2 2 L 1 2 L 1 1 L 0 1 L 0 1 z"

@@ -23,7 +23,8 @@
     <Setter Property="Topmost" Value="{Binding Window.Topmost}" x:DataType="controls:IRootDock" />
     <Setter Property="ToolChromeControlsWholeWindow" Value="{CompiledBinding OpenedDockablesCount, Converter={StaticResource LessThan2}}" x:DataType="controls:IRootDock" />
 
-    <Setter Property="WindowDecorations" Value="Full" /> <!-- with Full on Windows 11 we get rounded borders and shadow, which is bad, but unfortunately with None, dragging and resizing doesn't work -->
+    <Setter Property="WindowDecorations" Value="Full" /> <!-- with None, dragging and resizing doesn't work -->
+    <Setter Property="Win32Properties.WindowCornerPreference" Value="DoNotRound" /> <!-- Full gets rounded corners on Windows 11 -->
     <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
 
     <Style Selector="^.__classic_theme_is_mac">
@@ -70,7 +71,8 @@
         <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
       </Style>
 
-      <Setter Property="WindowDecorations" Value="Full" /> <!-- with Full on Windows 11 we get rounded borders and shadow, which is bad, but unfortunately with None, dragging and resizing doesn't work -->
+      <Setter Property="WindowDecorations" Value="Full" /> <!-- with None, dragging and resizing doesn't work -->
+      <Setter Property="Win32Properties.WindowCornerPreference" Value="DoNotRound" /> <!-- Full gets rounded corners on Windows 11 -->
       <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
 
       <Style Selector="^.__classic_theme_is_mac">

@@ -29,11 +29,16 @@ public class ListView : ListBox
         var hotkeys = Application.Current!.PlatformSettings?.HotkeyConfiguration;
         var toggle = hotkeys is not null && (e.KeyModifiers & hotkeys.CommandModifiers) == hotkeys.CommandModifiers;
 
-        return UpdateSelectionFromEventSource(
-            source,
+        // what the obsolete UpdateSelectionFromEventSource did; UpdateSelectionFromEvent would apply its own modifier rules
+        if (GetContainerFromEventSource(source) is not { } container)
+            return false;
+
+        UpdateSelection(
+            IndexFromContainer(container),
             true,
             (e.KeyModifiers & KeyModifiers.Shift) == KeyModifiers.Shift,
             toggle,
             e.GetCurrentPoint(source).Properties.IsRightButtonPressed);
+        return true;
     }
 }

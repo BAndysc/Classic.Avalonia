@@ -11,7 +11,7 @@
         <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)"/>
         <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)"/>
         <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" Version="$(DiagnosticsVersion)"/>
-        <PackageReference Include="Avalonia.Controls.Webview" Version="$(AvaloniaVersion)" />
+        <PackageReference Include="Avalonia.Controls.Webview" Version="$(AvaloniaWebviewVersion)" />
     </ItemGroup>
     
     <ItemGroup>

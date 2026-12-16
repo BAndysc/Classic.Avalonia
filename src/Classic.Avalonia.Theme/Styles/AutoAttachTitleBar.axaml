@@ -23,7 +23,7 @@
       <ControlTemplate>
         <Panel>
           <Border x:Name="PART_GradientBar" IsHitTestVisible="{x:Static utils:OperatingSystemEx.IsWindows}"
-                  Win32Properties.NonClientHitTestResult="Caption"
+                  WindowDecorationProperties.ElementRole="TitleBar"
                   />
 
           <DockPanel Margin="2,0,2,0">

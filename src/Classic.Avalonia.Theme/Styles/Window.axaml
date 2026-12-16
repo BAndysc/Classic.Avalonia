@@ -16,6 +16,7 @@
     <Setter Property="MinWidth" Value="150" />
     <Setter Property="MinHeight" Value="50" />
     <Setter Property="WindowDecorations" Value="None" />
+    <Setter Property="Win32Properties.WindowCornerPreference" Value="DoNotRound" />
     <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
     <Setter Property="Template">
       <ControlTemplate>
