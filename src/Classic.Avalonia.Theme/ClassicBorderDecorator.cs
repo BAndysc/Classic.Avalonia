@@ -1461,7 +1461,7 @@ public sealed class ClassicBorderDecorator : Decorator
                     {
                         StreamGeometry geometry = new StreamGeometry();
 
-                        StreamGeometryContext sgc = geometry.Open();
+                        using StreamGeometryContext sgc = geometry.Open();
                         sgc.BeginFigure(new Point(2, 10), true);
                         sgc.ArcTo(new Point(10, 2), new Size(4, 4), 0, false, SweepDirection.Clockwise);
 
@@ -1490,7 +1490,7 @@ public sealed class ClassicBorderDecorator : Decorator
                     {
                         StreamGeometry geometry = new StreamGeometry();
 
-                        StreamGeometryContext sgc = geometry.Open();
+                        using StreamGeometryContext sgc = geometry.Open();
                         sgc.BeginFigure(new Point(2, 10), true);
                         sgc.ArcTo(new Point(10, 2), new Size(4, 4), 0, false, SweepDirection.CounterClockwise);
 
