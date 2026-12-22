@@ -22,7 +22,7 @@
     <Setter Property="Template">
       <ControlTemplate>
         <Panel>
-          <Border x:Name="PART_GradientBar" IsHitTestVisible="{x:Static utils:OperatingSystemEx.IsWindows}"
+          <Border x:Name="PART_GradientBar" IsHitTestVisible="{x:Static utils:OperatingSystemEx.UsesTitleBarRole}"
                   WindowDecorationProperties.ElementRole="TitleBar"
                   />
 
