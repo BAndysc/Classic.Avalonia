@@ -83,6 +83,9 @@ public class IconRenderer : Control
         private readonly Color lightLightColor;
         private readonly Color grayTextColor;
         private readonly Color selectedColor;
+        // how a picture which is drawn bigger or smaller than it is gets its pixels: as the control says
+        // (RenderOptions.BitmapInterpolationMode), and the sharp pixels of the classic look when it says nothing
+        private readonly BitmapInterpolationMode interpolation;
         public Rect Bounds { get; }
 
         private static Dictionary<CacheKey, SKPaint> cache = new();
@@ -117,6 +120,8 @@ public class IconRenderer : Control
             this.lightLightColor = lightLightColor;
             this.grayTextColor = grayTextColor;
             this.selectedColor = selectedColor;
+            var asked = RenderOptions.GetBitmapInterpolationMode(visual);
+            interpolation = asked == BitmapInterpolationMode.Unspecified ? BitmapInterpolationMode.None : asked;
             Bounds = bounds;
         }
 
@@ -142,7 +147,6 @@ public class IconRenderer : Control
         {
             if (context.TryGetFeature(typeof(ISkiaSharpApiLeaseFeature)) is ISkiaSharpApiLeaseFeature leaseFeature)
             {
-                var interpolation = BitmapInterpolationMode.None;
                 var sampling = interpolation.ToSKSamplingOptions();
                 using var lease = leaseFeature.Lease();
                 var canvas = lease.SkCanvas;
