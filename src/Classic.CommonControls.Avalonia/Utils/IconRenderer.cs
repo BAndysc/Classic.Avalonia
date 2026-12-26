@@ -150,7 +150,12 @@ public class IconRenderer : Control
                 var sampling = interpolation.ToSKSamplingOptions();
                 using var lease = leaseFeature.Lease();
                 var canvas = lease.SkCanvas;
-                canvas.Save();
+                // drawn past Avalonia, which leaves the opacity to us
+                using var opacityPaint = lease.CurrentOpacity < 1 ? new SKPaint { Color = SKColors.White.WithAlpha((byte)(lease.CurrentOpacity * 255)) } : null;
+                if (opacityPaint != null)
+                    canvas.SaveLayer(opacityPaint);
+                else
+                    canvas.Save();
 
                 var stream = new MemoryStream();
                 bitmap.Save(stream, PngBitmapEncoderOptions.Default);
