@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -31,9 +32,11 @@ public class IconRenderer : Control
     public static readonly StyledProperty<Color> DisabledColorProperty = AvaloniaProperty.Register<IconRenderer, Color>(nameof(DisabledColor), Colors.Gray);
     public static readonly StyledProperty<Color> DisabledShadowColorProperty = AvaloniaProperty.Register<IconRenderer, Color>(nameof(DisabledShadowColor), Colors.White);
 
+    public static readonly StyledProperty<BitmapInterpolationMode> InterpolationModeProperty = AvaloniaProperty.Register<IconRenderer, BitmapInterpolationMode>(nameof(InterpolationMode), BitmapInterpolationMode.None);
+
     static IconRenderer()
     {
-        AffectsRender<IconRenderer>(IconStyleProperty, SelectedColorProperty, DisabledColorProperty, DisabledShadowColorProperty, SourceProperty, LargeSourceProperty);
+        AffectsRender<IconRenderer>(InterpolationModeProperty, IconStyleProperty, SelectedColorProperty, DisabledColorProperty, DisabledShadowColorProperty, SourceProperty, LargeSourceProperty);
         AffectsArrange<IconRenderer>(SourceProperty, LargeSourceProperty);
         AffectsMeasure<IconRenderer>(SourceProperty, LargeSourceProperty);
     }
@@ -75,16 +78,54 @@ public class IconRenderer : Control
         set => SetValue(DisabledShadowColorProperty, value);
     }
 
+    /// <summary>How a picture which is drawn bigger or smaller than it is gets its pixels. The classic look keeps them sharp.
+    /// A picture which fits exactly is never smoothed.</summary>
+    public BitmapInterpolationMode InterpolationMode
+    {
+        get => GetValue(InterpolationModeProperty);
+        set => SetValue(InterpolationModeProperty, value);
+    }
+
+    /// <summary>The pixels of a picture for Skia, made once.</summary>
+    private sealed class DecodedPicture
+    {
+        private const int HalfBrightness = 255 * 3 / 2;
+        private static readonly ConditionalWeakTable<Bitmap, DecodedPicture> Cache = new();
+
+        private readonly SKBitmap pixels;
+        private SKImage? withoutBrightPixels;
+
+        private DecodedPicture(Bitmap bitmap)
+        {
+            using var stream = new MemoryStream();
+            bitmap.Save(stream, PngBitmapEncoderOptions.Default);
+            stream.Position = 0;
+            pixels = SKBitmap.Decode(stream);
+            Image = SKImage.FromBitmap(pixels);
+        }
+
+        public static DecodedPicture Of(Bitmap bitmap) => Cache.GetValue(bitmap, static b => new DecodedPicture(b));
+
+        public SKImage Image { get; }
+
+        /// <summary>For the silhouette of a disabled icon.</summary>
+        public SKImage WithoutBrightPixels => withoutBrightPixels ??= RemoveBrightPixels();
+
+        private SKImage RemoveBrightPixels()
+        {
+            using var copy = pixels.Copy();
+            copy.Pixels = Array.ConvertAll(copy.Pixels, static pixel => pixel.Red + pixel.Green + pixel.Blue >= HalfBrightness ? SKColor.Empty : pixel);
+            return SKImage.FromBitmap(copy);
+        }
+    }
+
     class CustomDrawOp : ICustomDrawOperation
     {
-        private readonly Visual visual;
         private readonly Bitmap bitmap;
         private readonly IconStyle iconStyle;
         private readonly Color lightLightColor;
         private readonly Color grayTextColor;
         private readonly Color selectedColor;
-        // how a picture which is drawn bigger or smaller than it is gets its pixels: as the control says
-        // (RenderOptions.BitmapInterpolationMode), and the sharp pixels of the classic look when it says nothing
         private readonly BitmapInterpolationMode interpolation;
         public Rect Bounds { get; }
 
@@ -106,22 +147,20 @@ public class IconRenderer : Control
             return paint;
         }
 
-        public CustomDrawOp(Visual visual,
-            Bitmap source,
+        public CustomDrawOp(Bitmap source,
+            BitmapInterpolationMode interpolation,
             IconStyle iconStyle,
             Rect bounds,
             Color lightLightColor,
             Color grayTextColor,
             Color selectedColor)
         {
-            this.visual = visual;
+            this.interpolation = interpolation;
             this.bitmap = source;
             this.iconStyle = iconStyle;
             this.lightLightColor = lightLightColor;
             this.grayTextColor = grayTextColor;
             this.selectedColor = selectedColor;
-            var asked = RenderOptions.GetBitmapInterpolationMode(visual);
-            interpolation = asked == BitmapInterpolationMode.Unspecified ? BitmapInterpolationMode.None : asked;
             Bounds = bounds;
         }
 
@@ -147,7 +186,6 @@ public class IconRenderer : Control
         {
             if (context.TryGetFeature(typeof(ISkiaSharpApiLeaseFeature)) is ISkiaSharpApiLeaseFeature leaseFeature)
             {
-                var sampling = interpolation.ToSKSamplingOptions();
                 using var lease = leaseFeature.Lease();
                 var canvas = lease.SkCanvas;
                 // drawn past Avalonia, which leaves the opacity to us
@@ -157,29 +195,11 @@ public class IconRenderer : Control
                 else
                     canvas.Save();
 
-                var stream = new MemoryStream();
-                bitmap.Save(stream, PngBitmapEncoderOptions.Default);
-                stream.Position = 0;
-
-                using var skBitmap = SKBitmap.Decode(stream);
-                if (iconStyle == IconStyle.Disabled)
-                {
-                    var pixels = skBitmap.Pixels;
-                    bool changed = false;
-                    for (var index = 0; index < pixels.Length; index++)
-                    {
-                        var pixel = pixels[index];
-                        if ((int)pixel.Red + pixel.Green + pixel.Blue >= (255*3 / 2))
-                        {
-                            pixels[index] = SKColor.Empty;
-                            changed = true;
-                        }
-                    }
-                    if (changed)
-                       skBitmap.Pixels = pixels;
-                }
-
-                using var skImage = SKImage.FromBitmap(skBitmap);
+                var picture = DecodedPicture.Of(bitmap);
+                var skImage = iconStyle == IconStyle.Disabled ? picture.WithoutBrightPixels : picture.Image;
+                // smoothing would only blur a picture whose pixels are the ones of the screen
+                var fits = Math.Abs(canvas.TotalMatrix.ScaleX * Bounds.Width - skImage.Width) < 0.5 && Math.Abs(canvas.TotalMatrix.ScaleY * Bounds.Height - skImage.Height) < 0.5;
+                var sampling = (fits ? BitmapInterpolationMode.None : interpolation).ToSKSamplingOptions();
 
                 SKPaint? brush = GetPaint(interpolation, null, null);
                 if (iconStyle == IconStyle.Disabled)
@@ -217,8 +237,7 @@ public class IconRenderer : Control
                     // Step 5: Blend the pattern with the original image's alpha channel.
                     var alphaPaint = GetPaint(interpolation, default, SKBlendMode.DstIn);
                     alphaPaint.BlendMode = SKBlendMode.DstIn;
-                    using var skBitmapAsImage = SKImage.FromBitmap(skBitmap);
-                    patternCanvas.DrawImage(skBitmapAsImage, Bounds.ToSKRect(), sampling, alphaPaint);
+                    patternCanvas.DrawImage(skImage, Bounds.ToSKRect(), sampling, alphaPaint);
 
                     // Step 6: Draw the alpha-masked pattern onto the main canvas.
                     canvas.DrawBitmap(patternBitmap, new SKPoint(0, 0));
@@ -234,17 +253,17 @@ public class IconRenderer : Control
         if (LargeSource == null && Source == null)
             return;
 
-        Bitmap source = LargeSource ?? Source!;
+        context.Custom(new CustomDrawOp(SourceFor(Bounds.Height * (TopLevel.GetTopLevel(this)?.RenderScaling ?? 1)), InterpolationMode, IconStyle,
+            new Rect(0, 0, Bounds.Width, Bounds.Height), DisabledShadowColor, DisabledColor, SelectedColor));
+    }
 
-        if (LargeSource != null && Source != null)
-        {
-            if (Bounds.Height >= LargeSource.PixelSize.Height)
-                source = LargeSource;
-            else
-                source = Source;
-        }
-
-        context.Custom(new CustomDrawOp(this, source, IconStyle, new Rect(0, 0, Bounds.Width, Bounds.Height), DisabledShadowColor, DisabledColor, SelectedColor));
+    /// <summary>A picture which has to grow is never as sharp as one which has to shrink.</summary>
+    /// <param name="pixels">the height on the screen</param>
+    private Bitmap SourceFor(double pixels)
+    {
+        if (LargeSource is not { } large || Source is not { } small)
+            return LargeSource ?? Source!;
+        return small.PixelSize.Height >= Math.Floor(pixels) ? small : large;
     }
 
     /// <summary>Measures the control.</summary>
